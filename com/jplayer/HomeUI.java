@@ -27,7 +27,7 @@ public class HomeUI implements AppScreen {
 
         String greetingText = Main.appCustomText;
         if (greetingText.isEmpty()) {
-            greetingText = Main.appLocale.equals("ja") ? "こんにちは、礼冬" : "Hello, Refu";
+            greetingText = "Welcome to JPlayer!";
         }
 
         JLabel greeting = new JLabel(greetingText);
