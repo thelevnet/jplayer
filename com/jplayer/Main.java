@@ -8,6 +8,7 @@ import java.io.BufferedInputStream;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
@@ -30,9 +31,12 @@ public class Main {
     private static MusicUI musicScreen;
     static AtomicBoolean playing;
 
+    public static String appLocale = "en";
+    public static String appCustomText = "";
+
     private static final String APP_DIR = System.getProperty("user.home") + File.separator + ".jplayer";
     private static final String CACHE_DIR = APP_DIR + File.separator + "cache";
-    private static final String PLAYLIST_FILE = APP_DIR + File.separator + "playlist";
+    private static final String CONFIG_FILE = APP_DIR + File.separator + "jplayer.conf";
     public static final String COVERS_DIR = APP_DIR + File.separator + "covers";
 
     public static void main(String[] args) throws IOException {
@@ -48,7 +52,7 @@ public class Main {
             coversFolder.mkdirs();
         }
 
-        loadPlaylistConfiguration();
+        loadAppConfiguration();
 
         JFrame frame = new JFrame("JPlayer");
         frame.setResizable(false);
@@ -156,23 +160,56 @@ public class Main {
         frame.setVisible(true);
     }
 
-    private static void loadPlaylistConfiguration() {
-        File playlistFile = new File(PLAYLIST_FILE);
+    private static void loadAppConfiguration() {
+        File configFile = new File(CONFIG_FILE);
         ArrayList<String[]> loadedTracks = new ArrayList<>();
 
-        if (playlistFile.exists()) {
-            try (BufferedReader br = new BufferedReader(new FileReader(playlistFile))) {
-                String line;
-                while ((line = br.readLine()) != null) {
-                    if (line.trim().isEmpty() || line.startsWith("#")) continue;
-                    String[] tokens = line.split(";");
+        if (!configFile.exists()) {
+            try {
+                configFile.getParentFile().mkdirs();
+                try (FileWriter fw = new FileWriter(configFile)) {
+                    fw.write("[settings]\n");
+                    fw.write("locale=en\n");
+                    fw.write("custom_text=Welcome to JPlayer!\n\n");
+                    fw.write("[playlist]\n");
+                    fw.write("# Track Title || Artist Name || cover.png || https://youtu.be/video_id\n");
+                }
+            } catch (IOException ignored) {}
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(configFile))) {
+            String line;
+            String currentSection = "";
+
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#") || line.startsWith(";")) continue;
+
+                if (line.startsWith("[") && line.endsWith("]")) {
+                    currentSection = line.substring(1, line.length() - 1).toLowerCase();
+                    continue;
+                }
+
+                if (currentSection.equals("settings")) {
+                    if (line.contains("=")) {
+                        String[] parts = line.split("=", 2);
+                        String key = parts[0].trim().toLowerCase();
+                        String value = parts[1].trim();
+                        if (key.equals("locale")) {
+                            appLocale = value.toLowerCase();
+                        } else if (key.equals("custom_text")) {
+                            appCustomText = value;
+                        }
+                    }
+                } else if (currentSection.equals("playlist")) {
+                    String[] tokens = line.split("\\s*\\|\\|\\s*");
                     if (tokens.length == 4) {
                         loadedTracks.add(tokens);
                     }
                 }
-            } catch (IOException e) {
-                System.err.println("[ERROR] Failed to read playlist file.");
             }
+        } catch (IOException e) {
+            System.err.println("[ERROR] Failed to read configuration file.");
         }
 
         playlist = loadedTracks.toArray(new String[0][0]);

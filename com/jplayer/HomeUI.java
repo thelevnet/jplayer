@@ -1,7 +1,6 @@
 package com.jplayer;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
-
 import javax.swing.*;
 import java.awt.*;
 
@@ -18,7 +17,6 @@ public class HomeUI implements AppScreen {
         this.musicUI = musicUI;
 
         mainPanel.setBackground(new Color(18, 18, 18));
-
         mainPanel.add(buildCenterGreeting(), BorderLayout.CENTER);
         mainPanel.add(createBottomNavBar(), BorderLayout.SOUTH);
     }
@@ -27,12 +25,16 @@ public class HomeUI implements AppScreen {
         JPanel centerPanel = new JPanel(new GridBagLayout());
         centerPanel.setBackground(new Color(18, 18, 18));
 
-        JLabel greeting = new JLabel("こんにちは、礼冬");
+        String greetingText = Main.appCustomText;
+        if (greetingText.isEmpty()) {
+            greetingText = Main.appLocale.equals("ja") ? "こんにちは、礼冬" : "Hello, Refu";
+        }
+
+        JLabel greeting = new JLabel(greetingText);
         greeting.setFont(new Font("SansSerif", Font.BOLD, 36));
         greeting.setForeground(Color.WHITE);
 
         centerPanel.add(greeting);
-
         return centerPanel;
     }
 
@@ -42,10 +44,13 @@ public class HomeUI implements AppScreen {
         navBar.setPreferredSize(new Dimension(540, 70));
         navBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(45, 45, 45)));
 
-        homeBtn = createNavButton("ホーム", "res/homeActive.svg");
+        String homeText = Main.appLocale.equals("ja") ? "ホーム" : "Home";
+        String libText = Main.appLocale.equals("ja") ? "ライブラリ" : "Library";
+
+        homeBtn = createNavButton(homeText, "res/homeActive.svg");
         homeBtn.setForeground(Color.WHITE);
 
-        libBtn = createNavButton("ライブラリ", "res/library.svg");
+        libBtn = createNavButton(libText, "res/library.svg");
         libBtn.addActionListener(e -> ScreenManager.switchTo("LIBRARY"));
 
         navBar.add(homeBtn);

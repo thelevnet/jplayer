@@ -32,7 +32,9 @@ public class LibraryUI implements AppScreen {
 
         mainPanel.setBackground(new Color(18, 18, 18));
 
-        JLabel title = new JLabel("歌");
+        // Локализация заголовка окна
+        String headerText = Main.appLocale.equals("ja") ? "歌" : "Songs";
+        JLabel title = new JLabel(headerText);
         title.setFont(new Font("SansSerif", Font.BOLD, 32));
         title.setForeground(Color.WHITE);
         title.setBorder(BorderFactory.createEmptyBorder(20, 20, 10, 20));
@@ -154,12 +156,16 @@ public class LibraryUI implements AppScreen {
         navBar.setPreferredSize(new Dimension(540, 70));
         navBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(45, 45, 45)));
 
-        homeBtn = createNavButton("ホーム", "res/home.svg");
+        // Локализация кнопок меню снизу
+        String homeText = Main.appLocale.equals("ja") ? "ホーム" : "Home";
+        String libText = Main.appLocale.equals("ja") ? "ライブラリ" : "Library";
+
+        homeBtn = createNavButton(homeText, "res/home.svg");
         homeBtn.addActionListener(e -> {
             ScreenManager.switchTo("HOME");
         });
 
-        libBtn = createNavButton("ライブラリ", "res/libraryActive.svg");
+        libBtn = createNavButton(libText, "res/libraryActive.svg");
         libBtn.setForeground(Color.WHITE);
 
         navBar.add(homeBtn);
